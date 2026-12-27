@@ -2,6 +2,18 @@
 
 *← [Содержание](index.md)*
 
+## Не выпущено
+* **Монтирование как сетевого диска вынесено в отдельный проект
+  [DSC-VFS-Drive](https://github.com/shatrovalexey/DSC-VFS-Drive)**:
+  * из веб-сервиса удалены WebDAV-шлюз `/dav/...`, REST-маршруты
+    `/api/webdav/*` (статус шлюза и клиентские сертификаты mTLS),
+    кнопка «WebDAV» и модал сертификатов в веб-интерфейсе, документация
+    по монтированию и конфигурация `docker/nginx-mtls.conf`;
+  * из `KeyRingService` и схем API убраны ставшие ненужными методы
+    (`unwrap_store`, `set_from_master`, `raw_for_client_cert`) и схемы
+    клиентских сертификатов;
+  * все эти возможности перенесены в сервис **DSC-VFS-Drive**.
+
 ## v2.24
 * **Надёжность и CI**:
   * Docker: healthcheck'и для всех сервисов (`db`, `app`, `nginx`) и

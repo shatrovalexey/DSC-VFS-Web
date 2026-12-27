@@ -1,51 +1,14 @@
-"""Автотесты TLS-сертификата для WebDAV и маршрутов выдачи.
+"""Автотесты TLS-сертификата сервера.
 
-Сервер всегда работает по HTTPS с самоподписанным сертификатом, поэтому:
-  * `/api/webdav/certificate/status` сообщает enabled=True и https-адрес;
-  * `/api/webdav/certificate` отдаёт PEM-сертификат.
-
-Маршруты не требуют авторизации, но используют настройки через `SettingsDep`.
-Чтобы не зависеть от реального config/settings.json, в тестах настройки
-подменяются временными (isolated settings) с генерацией сертификата в tmp_path.
+Сервер всегда работает по HTTPS с самоподписанным сертификатом:
+  * генерация создаёт файлы сертификата и ключа;
+  * повторный вызов идемпотентен;
+  * отсутствующий файл читается как None.
 """
 
 from __future__ import annotations
 
-import pytest
-from dsc_vfs_core.settings import AppSettings
 from dsc_vfs_core.tls import ensure_certificate, load_certificate_pem
-from fastapi.testclient import TestClient
-
-from dsc_vfs_solvent.api.main import app
-
-
-@pytest.fixture()
-def tls_settings(tmp_path):
-    """Временные настройки с включённым HTTPS-каталогом и сгенерированным сертификатом."""
-    settings = AppSettings(data_dir=tmp_path)
-    settings.ensure_tls_certificate()
-    return settings
-
-
-@pytest.fixture()
-def isolated_client(tls_settings):
-    """TestClient с переопределённой зависимостью настроек на временные."""
-    from dsc_vfs_solvent.api.deps import get_app_settings
-
-    app.dependency_overrides[get_app_settings] = lambda: tls_settings
-    with TestClient(app) as c:
-        yield c
-    app.dependency_overrides.pop(get_app_settings, None)
-
-
-def test_certificate_status_enabled(isolated_client):
-    """Статус сообщает enabled=True и https-адрес WebDAV."""
-    r = isolated_client.get("/api/webdav/certificate/status")
-    assert r.status_code == 200
-    data = r.json()
-    assert data["enabled"] is True
-    assert data["dav_url"].startswith("https")
-    assert data["dav_url"].endswith("/dav")
 
 
 def test_ensure_certificate_generates_pem(tmp_path):

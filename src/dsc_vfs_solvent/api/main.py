@@ -15,8 +15,6 @@ from dsc_vfs_solvent import __version__
 from dsc_vfs_solvent.api.deps import bootstrap
 from dsc_vfs_solvent.api.routes import router
 from dsc_vfs_solvent.api.shares_routes import router as shares_router
-from dsc_vfs_solvent.api.tls_routes import router as tls_router
-from dsc_vfs_solvent.api.webdav_routes import router as webdav_router
 
 log = get_logger(__name__)
 
@@ -46,8 +44,6 @@ app = FastAPI(
 
 app.include_router(router)
 app.include_router(shares_router)
-app.include_router(tls_router)
-app.include_router(webdav_router)
 
 
 @app.get("/", include_in_schema=False)

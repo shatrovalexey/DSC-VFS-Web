@@ -27,7 +27,6 @@
         </div>
         <div v-if="isAuthed" class="app-header__user">
           <a href="/guide" class="btn btn--secondary">Справка</a>
-          <button class="btn btn--secondary" @click="openWebDavCtrl">WebDAV</button>
           <span class="muted">👤 {{ currentUser.username }}</span>
           <button class="btn btn--secondary" @click="showChangePassword = true">Сменить пароль</button>
           <button class="btn btn--danger" @click="showDeleteAccount = true">Удалить аккаунт</button>
@@ -437,64 +436,6 @@
                 </tr>
               </tbody>
             </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- WebDAV-монтирование -->
-      <div v-if="showWebDavCtrl" class="modal-overlay" @click.self="showWebDavCtrl = false">
-        <div class="modal">
-          <h3>WebDAV-монтирование как сетевого диска</h3>
-          <p class="muted">
-            Подключите хранилище как виртуальный диск и работайте с файлами из проводника,
-            файлового менеджера или терминала. Вход — по клиентскому сертификату (mTLS)
-            или по e-mail и паролю.
-          </p>
-
-          <div class="field">
-            <label>Адрес WebDAV</label>
-            <input class="input" :value="webDavUrl" readonly @click="copyText(webDavUrl)">
-          </div>
-
-          <div class="webdav-cert">
-            <strong>Клиентский сертификат (mTLS) — вход вместо пароля</strong>
-            <p>
-              Выпустите личный сертификат и используйте его как учётную запись WebDAV —
-              пароль не нужен. Установите его в системе и укажите клиенту при подключении.
-            </p>
-            <div class="form-row">
-              <button type="button" class="btn" @click="issueClientCert">Выпустить сертификат</button>
-            </div>
-            <div v-if="clientCerts.length" class="client-certs">
-              <div v-for="c in clientCerts" :key="c.id" class="client-certs__row">
-                <span class="muted" :title="c.fingerprint">
-                  {{ c.label || ('#' + c.id) }} · с {{ formatDate(c.issued_at) }}
-                </span>
-                <span v-if="c.revoked" class="badge badge--off">отозван</span>
-                <div class="form-row">
-                  <button
-                    v-if="!c.revoked"
-                    type="button"
-                    class="btn btn--secondary btn--sm"
-                    @click="downloadClientCert(c.id)"
-                  >Скачать (.p12)</button>
-                  <button
-                    v-if="!c.revoked"
-                    type="button"
-                    class="btn btn--danger btn--sm"
-                    @click="revokeClientCert(c.id)"
-                  >Отозвать</button>
-                </div>
-              </div>
-            </div>
-            <p class="webdav-cert__note">
-              После выпуска добавьте сертификат в доверенные хранилище системы и выберите
-              его в клиенте WebDAV. Убедитесь, что сервер настроен с nginx/mTLS перед
-              приложением — подробнее в документации.
-            </p>
-            <div class="form-row">
-              <button type="button" class="btn btn--secondary" @click="showWebDavCtrl = false">Закрыть</button>
-            </div>
           </div>
         </div>
       </div>

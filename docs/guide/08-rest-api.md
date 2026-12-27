@@ -62,8 +62,8 @@
 Authorization: Bearer <token>
 ```
 
-WebDAV-шлюз (монтирование как виртуального диска) описан в [Истории версий](13-changelog.md)
-и реализуется на `/dav/...` (Basic-авторизация).
+WebDAV-шлюз для монтирования хранилища как сетевого диска вынесен в отдельный
+сервис [DSC-VFS-Drive](https://github.com/shatrovalexey/DSC-VFS-Drive).
 
 ---
 

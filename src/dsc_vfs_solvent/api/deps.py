@@ -57,10 +57,8 @@ class KeyRingService:
       * keyring_enabled=False → локальный `UserKeyStore` + crypto (фолбэк/тесты).
 
     Безопасность: НИ ОДИН метод этого фасада не возвращает открытый user_key
-    в основной процесс (кроме единственной санкционированной операции
-    `raw_for_client_cert`, которая отдаёт ключ для немедленного встраивания
-    в PKCS#12, уходящий клиенту). Наружу идут только результаты: пароль
-    аккаунта, готовый cipher пароля/ключа.
+    в основной процесс. Наружу идут только результаты: пароль аккаунта,
+    готовый cipher пароля/ключа.
     """
 
     def __init__(
@@ -126,22 +124,6 @@ class KeyRingService:
             self._client.receive_key(user_id, wrapped_b64)
             return
         self._store.receive(user_id, wrapped_b64)
-
-    def unwrap_store(self, user_id: int, key_cipher: str, password: str) -> None:
-        """Восстановить ключ из key_cipher паролем и сохранить (WebDAV Basic)."""
-        if self.enabled and self._client is not None:
-            self._client.unwrap_store(user_id, key_cipher, password)
-            return
-        user_key = crypto.unwrap_user_key(key_cipher, password)
-        self._store.set(user_id, user_key)
-
-    def set_from_master(self, user_id: int, key_cipher: str, master_key: str) -> None:
-        """Восстановить ключ серверным master-key и сохранить (WebDAV mTLS)."""
-        if self.enabled and self._client is not None:
-            self._client.set_from_master(user_id, key_cipher, master_key)
-            return
-        user_key = crypto.decrypt_node_password(key_cipher, master_key)
-        self._store.set(user_id, user_key)
 
     def has_key(self, user_id: int) -> bool:
         if self.enabled and self._client is not None:
@@ -218,21 +200,6 @@ class KeyRingService:
             self._client.drop(user_id)
             return
         self._store.drop(user_id)
-
-    def raw_for_client_cert(self, user_id: int) -> str:
-        """ЕДИНСТВЕННОЕ исключение: отдать открытый ключ для встраивания в PKCS#12.
-
-        Клиентский сертификат (mTLS) обязан содержать user_key владельца,
-        поэтому ключ возвращается один раз для немедленного упаковывания
-        в .p12-файл, уходящий клиенту. Нигде больше не используется.
-        """
-        if self.enabled and self._client is not None:
-            return self._client.export_raw(user_id)
-        user_key = self._store.get(user_id)
-        if not user_key:
-            raise UserKeyError("нет актуального ключа пользователя")
-        return user_key
-
 
 def _get_keyring_service() -> KeyRingService:
     """Вернуть общий фасад key-ring (создаёт локальный стора-фолбэк при первом обращении)."""
