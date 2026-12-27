@@ -39,17 +39,13 @@ COPY --from=web-build /web/src/dsc_vfs_solvent/web/dist ./src/dsc_vfs_solvent/we
 # Alembic-миграции (нужны для alembic upgrade head при старте).
 COPY alembic.ini migrations ./
 
-# dsc-vfs-core — приватный репозиторий: pip тянет его как git+https://...
-# Клонируем по SSH через BuildKit ssh-agent (ключ в образ не попадает).
-# Сборка: docker build --ssh default="$SSH_AUTH_SOCK" -t dsc-vfs-solvent:scan .
-# После установки git/openssh-client удаляем, чтобы не тащить лишнее в образ.
-RUN --mount=type=ssh \
-    apt-get update \
-    && apt-get install -y --no-install-recommends git openssh-client \
-    && git config --global url."ssh://git@github.com/".insteadOf "https://github.com/" \
-    && GIT_SSH_COMMAND='ssh -o StrictHostKeyChecking=accept-new' \
-       pip install --no-cache-dir . \
-    && apt-get purge -y --auto-remove git openssh-client \
+# dsc-vfs-core — публичный репозиторий на GitHub: pip тянет его как git+https://...
+# Для клонирования нужен git; после установки удаляем его, чтобы не тащить
+# лишнее в образ.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git \
+    && pip install --no-cache-dir . \
+    && apt-get purge -y --auto-remove git \
     && rm -rf /var/lib/apt/lists/*
 
 COPY run.py ./
