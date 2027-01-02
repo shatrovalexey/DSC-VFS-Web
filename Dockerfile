@@ -19,7 +19,7 @@ COPY src/dsc_vfs_solvent/web ./src/dsc_vfs_solvent/web
 RUN npm install --no-audit --no-fund && npm run build
 
 # --- Runtime (Python-приложение) -----------------------------------------
-FROM python:3.11-slim AS runtime
+FROM python:3.15-slim AS runtime
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
